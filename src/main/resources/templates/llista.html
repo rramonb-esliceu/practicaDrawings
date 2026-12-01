@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.w3.org/1999/xhtml">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="dashboard">
+    <h1 class="page-title">Dashboard</h1>
+    <a class="logout" href="/logout"><button class="btn btn-secondary">Tanca la sessió</button></a>
+    <a class="filter" href="/llista?seeAll=true">Tots els dibuixos</a>
+    <a class="filter" href="/llista?seeAll=false">Els meus dibuixos</a>
+    <table class="tbl">
+        <thead>
+            <tr>
+                <th>Nom del dibuix</th>
+                <th>Nº d'objetes</th>
+                <th>Autor</th>
+                <th>Creació</th>
+                <th>Modificació</th>
+                <th>Acció</th>
+            </tr>
+        </thead>
+       <tbody>
+           <tr th:each="dibuix : ${llistaDibuixos}">    
+               <td th:text="${dibuix.nom}"></td>
+               <td th:text="${#lists.size(dibuix.formes)}"></td>
+               <td th:text="${dibuix.usuari.username}"></td>
+               <td th:text="${#temporals.format(dibuix.dataCreacio, 'dd/MM/yyyy HH:mm:ss')}"></td>
+               <td th:text="${#temporals.format(dibuix.dataModificacio, 'dd/MM/yyyy HH:mm:ss')}"></td>
+               <td class="actions-cell">
+                    <div class="actions" th:if="${dibuix.usuari.username == usuariActual}">
+                        <a th:href="@{/editor/{id}(id=${dibuix.id})}"><button class="btn btn-small">Editar</button></a>
+                        <form class="inline-form" method="post" th:action="@{/llista/delete/{id}(id=${dibuix.id})}">
+                            <button class="btn btn-small btn-danger" type="submit">Esborrar</button>
+                        </form>
+                    </div>
+                    <div class="actions" th:unless="${dibuix.usuari.username == usuariActual}">
+                        <a th:href="@{/editor/{id}(id=${dibuix.id})}"><button class="btn btn-small btn-secondary">Visualitzar</button></a>
+                    </div>
+                </td>
+           </tr>
+       </tbody>
+    </table>
+    <a class="create" href="/editor/nou"><button class="btn btn-primary">Crear Nou Dibuix</button></a>
+</body>
+</html>

@@ -1,0 +1,172 @@
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 20px;
+    font-family: Arial, Helvetica, sans-serif;
+    color: #222;
+    background: #fff;
+}
+
+h1, h3 { margin: 0 0 10px; }
+
+a { color: #0066cc; }
+
+/* Botones */
+button,
+input[type="submit"] {
+    padding: 6px 12px;
+    font-size: 14px;
+    border: 1px solid #999;
+    border-radius: 4px;
+    background: #f2f2f2;
+    color: #222;
+    cursor: pointer;
+}
+
+button:hover,
+input[type="submit"]:hover { background: #e2e2e2; }
+
+button:disabled { opacity: .5; cursor: not-allowed; }
+
+.btn-primary { background: #0066cc; border-color: #0066cc; color: #fff; }
+.btn-primary:hover { background: #0052a3; }
+
+.btn-danger { color: #c00; border-color: #c00; background: #fff; }
+.btn-danger:hover { background: #fdeaea; }
+
+/* Campos */
+.input,
+.color-input {
+    padding: 6px;
+    font-size: 14px;
+    border: 1px solid #999;
+    border-radius: 4px;
+}
+
+.input:disabled { background: #eee; }
+
+.message-error { color: #c00; font-weight: bold; }
+
+/* Portada */
+body.home {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    min-height: 100vh;
+    padding: 20px;
+    background: #f4f6fa;
+}
+
+.home-title { font-size: 48px; margin-bottom: 15px; }
+.home .btn { padding: 10px 28px; font-size: 16px; }
+
+/* Login y registro */
+body.auth {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    background: #f4f6fa;
+}
+
+.auth-title, body.auth .message-error { width: 100%; max-width: 340px; }
+
+.auth-form {
+    width: 100%;
+    max-width: 340px;
+    padding: 25px;
+    background: #fff;
+    border: 1px solid #ccc;
+    border-radius: 12px;
+}
+
+.auth-form .input { display: block; width: 100%; margin-bottom: 12px; }
+.auth-form br { display: none; }
+.auth-form input[type="submit"] { margin-top: 5px; width: 100%; }
+
+/* Lista de dibuixos */
+.filter {
+    display: inline-block;
+    margin-right: 8px;
+    padding: 6px 14px;
+    border: 1px solid #999;
+    border-radius: 20px;
+    color: #222;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.filter:hover { background: #e2e2e2; }
+.logout { float: right; }
+
+.tbl { width: 100%; margin: 15px 0; border-collapse: collapse; }
+.tbl th, .tbl td { padding: 8px; border: 1px solid #ccc; text-align: left; }
+.tbl th { background: #f2f2f2; }
+
+.actions { display: flex; gap: 5px; }
+.inline-form { margin: 0; }
+
+/* Editor */
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.nav-actions { display: flex; gap: 5px; }
+
+.meta {
+    display: flex;
+    justify-content: space-between;
+    max-width: 800px;
+    margin-bottom: 15px;
+}
+
+.meta-size { display: flex; gap: 10px; }
+.field p { margin: 0 0 4px; }
+
+.workspace { display: flex; gap: 15px; align-items: flex-start; }
+
+.lienzo { border: 1px solid #000; background: #fff; flex-shrink: 0; }
+
+.objects-panel {
+    min-width: 240px;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+}
+
+#objectes {
+    list-style: none;
+    margin: 0 0 12px;
+    padding: 0;
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+#objectes li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 0;
+    border-bottom: 1px solid #e5e5e5;
+}
+
+/* Boton "Borrar" que crea el JS en cada objeto */
+#objectes li button {
+    padding: 3px 8px;
+    font-size: 12px;
+    color: #c00;
+    border-color: #c00;
+    background: #fff;
+}
+
+#objectes li button:hover { background: #fdeaea; }
+
+.toolbar { margin-top: 15px; }
