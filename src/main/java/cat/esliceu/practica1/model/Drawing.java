@@ -12,6 +12,10 @@ public class Drawing {
     private List<String> formes;
     private int amplada;
     private int alcada;
+    private boolean inTrash;
+    private boolean isPublic;
+    private Permis publicPermis = Permis.READ;
+    private Access access;
 
     public Drawing(){}
 
@@ -24,6 +28,38 @@ public class Drawing {
         this.formes = formes;
         this.amplada = amplada;
         this.alcada = alcada;
+    }
+
+    public Access getAccess() {
+        return access;
+    }
+
+    public void setAccess(Access access) {
+        this.access = access;
+    }
+
+    public Permis getPublicPermis() {
+        return publicPermis;
+    }
+
+    public void setPublicPermis(Permis publicPermis) {
+        this.publicPermis = publicPermis;
+    }
+
+    public boolean isInTrash() {
+        return inTrash;
+    }
+
+    public void setInTrash(boolean inTrash) {
+        this.inTrash = inTrash;
+    }
+
+    public boolean isPublic() {
+        return isPublic;
+    }
+
+    public void setPublic(boolean aPublic) {
+        isPublic = aPublic;
     }
 
     public int getAmplada() {

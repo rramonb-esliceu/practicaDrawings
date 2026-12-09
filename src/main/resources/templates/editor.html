@@ -1,78 +1,116 @@
 <!DOCTYPE html>
-    <html lang="en" xmlns:th="http://www.w3.org/1999/xhtml">
-    <head>
-        <meta charset="UTF-8">
-        <title>Title</title>
+<html lang="en" xmlns:th="http://www.w3.org/1999/xhtml">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
     <link rel="stylesheet" href="/css/style.css">
 </head>
-    <body class="editor">
-        <nav class="topbar">
-            <h1 class="page-title">Canvas</h1>
-            <div class="nav-actions">
-                <a href="/editor/nou"><button class="btn btn-primary">Nou dibuix</button></a>
-                <a href="/llista"><button class="btn btn-secondary">Llista de dibuixos</button></a>
-                <a href="/logout"><button class="btn btn-secondary">Tanca la sessió</button></a>
+
+<body class="editor">
+    <nav class="topbar">
+        <h1 class="page-title">Canvas</h1>
+        <div class="nav-actions">
+            <a href="/editor/nou"><button class="btn btn-primary">Nou dibuix</button></a>
+            <a href="/llista"><button class="btn btn-secondary">Llista de dibuixos</button></a>
+            <a href="/logout"><button class="btn btn-secondary">Tanca la sessió</button></a>
+        </div>
+    </nav>
+    <p class="save-status" id="estatDesat" th:if="${potEscriure}"></p>
+    <div class="version-banner" id="bannerVersio" style="display:none">
+        Estàs veient una versió anterior (només lectura). Per recuperar-la, prem «Restaura» a l'historial.
+        <button class="btn btn-small btn-secondary" type="button" id="btnTornaActual">Torna a la versió actual</button>
+    </div>
+    <div class="meta">
+        <div class="field field-name">
+            <p>Nom del dibuix:</p>
+            <input class="input" th:disabled="${!potEscriure}" type="text" id="nomDibuix" th:value="${dibuix?.nom}">
+        </div>
+        <div class="meta-size">
+            <div class="field">
+                <p>Amplada:</p>
+                <input class="input" th:disabled="${!potEscriure}" type="number" id="amplada" max="800"
+                    th:value="${dibuix != null ? dibuix.amplada : 800}">
             </div>
-        </nav>
-        <div class="meta">
-            <div class="field field-name">
-                <p>Nom del dibuix:</p>
-                <input class="input" th:disabled="${!esPropietari}" type="text" id="nomDibuix" th:value="${dibuix?.nom}">
-            </div>
-            <div class="meta-size">
-                <div class="field">
-                    <p>Amplada:</p>
-                    <input class="input" th:disabled="${!esPropietari}" type="number" id="amplada" max="800" th:value="${dibuix != null ? dibuix.amplada : 800}">
-                </div>
-                <div class="field">
-                    <p>Alçada:</p>
-                    <input class="input" th:disabled="${!esPropietari}" type="number" id="alcada" max="600" th:value="${dibuix != null ? dibuix.alcada : 600}">
-                </div>
+            <div class="field">
+                <p>Alçada:</p>
+                <input class="input" th:disabled="${!potEscriure}" type="number" id="alcada" max="600"
+                    th:value="${dibuix != null ? dibuix.alcada : 600}">
             </div>
         </div>
-        <div class="workspace">
-            <canvas class="lienzo" id="canvas" th:width="${dibuix != null ? dibuix.amplada : 800}" th:height="${dibuix != null ? dibuix.alcada : 600}"></canvas>
-            <div class="objects-panel">
-                <h3>Llista d'objectes</h3>
-                <ul id="objectes">
-                </ul>
-                <button class="btn btn-danger btn-small" th:disabled="${!esPropietari}" id="btnBorraTot" type="button">Borra tots els objectes</button>
-            </div>
+    </div>
+    <div class="workspace">
+        <canvas class="lienzo" id="canvas" th:width="${dibuix != null ? dibuix.amplada : 800}"
+            th:height="${dibuix != null ? dibuix.alcada : 600}"></canvas>
+        <div class="objects-panel">
+            <h3>Llista d'objectes</h3>
+            <ul id="objectes">
+            </ul>
+            <button class="btn btn-danger btn-small" th:disabled="${!potEscriure}" id="btnBorraTot" type="button">Borra
+                tots els objectes</button>
         </div>
-        <div class="toolbar" th:if="${esPropietari}">
-            <h3>Eines</h3>
-            <select class="input" id="eines">
-                <option value="1">Cercle</option>
-                <option value="2">Quadrat</option>
-                <option value="3">Triangle</option>
-                <option value="4">Estrella</option>
-                <option value="5">Llapis</option>
-                <option value="6">Línia per punts</option>
-                <option value="7">Seleccionar / Editar</option>
-            </select>
-    
-            <input class="color-input" type="color" id="color">
-            <input class="input input-size" type="number" placeholder="Tamany/Radi" id ="tamany" value="100">
-    
-            <button class="btn btn-secondary" type="button" id="btnDesfer">Desfés</button>
-            <button class="btn btn-secondary" type="button" id="btnRefer">Refés</button>
-            <button class="btn btn-primary" type="button" id="btnDesa">Desa</button>
-        </div>
+    </div>
+    <div class="toolbar" th:if="${potEscriure}">
+        <h3>Eines</h3>
+        <select class="input" id="eines">
+            <option value="1">Cercle</option>
+            <option value="2">Quadrat</option>
+            <option value="3">Triangle</option>
+            <option value="4">Estrella</option>
+            <option value="5">Llapis</option>
+            <option value="6">Línia per punts</option>
+            <option value="7">Seleccionar / Editar</option>
+        </select>
+
+        <input class="color-input" type="color" id="color">
+        <input class="input input-size" type="number" placeholder="Tamany/Radi" id="tamany" value="100">
+
+        <button class="btn btn-secondary" type="button" id="btnDesfer">Desfés</button>
+        <button class="btn btn-secondary" type="button" id="btnRefer">Refés</button>
+        <button class="btn btn-primary" type="button" id="btnDesa">Desa</button>
+    </div>
+    <div class="versions-panel" th:if="${dibuix != null}">
+        <h3>Historial de versions</h3>
+        <p class="version-actual">
+            Versió actual: <strong
+                th:text="${#temporals.format(dibuix.dataModificacio, 'dd/MM/yyyy HH:mm:ss')}"></strong>
+        </p>
+        <p th:if="${#lists.isEmpty(versions)}">Encara no hi ha versions anteriors.</p>
+        <ul id="versions" th:unless="${#lists.isEmpty(versions)}">
+            <li th:each="v : ${versions}">
+                <span class="version-info">
+                    <span th:text="${#temporals.format(v.dataVersio, 'dd/MM/yyyy HH:mm:ss')}"></span>
+                    <small th:text="'(' + ${#lists.size(v.formes)} + ' objectes)'"></small>
+                </span>
+                <span class="version-actions">
+                    <button type="button" class="btnPrevisualitza"
+                        th:attr="data-formes=${#strings.listJoin(v.formes, '###')},data-amplada=${v.amplada},data-alcada=${v.alcada},data-nom=${v.nom}">Veure</button>
+                    <form class="inline-form" method="post" th:if="${potEscriure}"
+                        th:action="@{/editor/{id}/versio/{vid}/restaura(id=${dibuix.id},vid=${v.id})}"
+                        onsubmit="return confirm('Vols recuperar aquesta versió? La versió actual es guardarà a l\'historial.')">
+                        <button type="submit">Restaura</button>
+                    </form>
+                </span>
+            </li>
+        </ul>
+    </div>
+
+    <form id="formGuardar" method="post" action="/editor/desa">
+        <input type="hidden" name="id" id="inputOcultId" th:value="${id}">
+        <input type="hidden" name="nom" id="inputOcultNom">
+        <input type="hidden" name="amplada" id="inputOcultAmplada">
+        <input type="hidden" name="alcada" id="inputOcultAlcada">
+        <input type="hidden" name="formes" id="inputOcultFormes">
+    </form>
 
 
-        <form id="formGuardar" method="post" action="/editor/desa">
-            <input type="hidden" name="id" th:value="${id}">
-            <input type="hidden" name="nom" id="inputOcultNom">
-            <input type="hidden" name="amplada" id="inputOcultAmplada">
-            <input type="hidden" name="alcada" id="inputOcultAlcada">
-            <input type="hidden" name="formes" id="inputOcultFormes">
-        </form>
+</body>
+<script th:inline="javascript">
+    const esPropietari = /*[[${esPropietari}]]*/ true;
+    const potEscriure = /*[[${potEscriure}]]*/ true;
+    const formesGuardades = /*[[${dibuix?.formes}]]*/ null;
+    const dibuixId = /*[[${id}]]*/ 0;
+</script>
+<script src="/js/editor.js"></script>
 
-        
-    </body>
-    <script th:inline="javascript">
-        const esPropietari = /*[[${esPropietari}]]*/ true;
-        const formesGuardades = /*[[${dibuix?.formes}]]*/ null;
-    </script>
-    <script src="/js/editor.js"></script>
-    </html>
+</html>

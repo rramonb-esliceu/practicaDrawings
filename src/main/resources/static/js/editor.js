@@ -14,6 +14,7 @@ const nomDibuixInput = document.getElementById("nomDibuix");
 const btnDesa = document.getElementById("btnDesa");
 const formGuardar = document.getElementById("formGuardar");
 
+const inputOcultId = document.getElementById("inputOcultId");
 const inputOcultNom = document.getElementById("inputOcultNom");
 const inputOcultAmplada = document.getElementById("inputOcultAmplada");
 const inputOcultAlcada = document.getElementById("inputOcultAlcada");
@@ -22,12 +23,21 @@ const inputOcultFormes = document.getElementById("inputOcultFormes");
 const btnDesfer = document.getElementById("btnDesfer");
 const btnRefer = document.getElementById("btnRefer");
 
+// Estat del desat automàtic i de la previsualització de versions (es declara aquí dalt
+// perquè les funcions de sota ja s'utilitzen durant la càrrega inicial)
+let idDibuix = (typeof dibuixId !== "undefined") ? Number(dibuixId) : 0;
+let hiHaCanvisPendents = false;
+let desantEnCurs = false;
+let temporitzadorDesat = null;
+let previsualitzant = false;
+
 let historialDesfer = [];
 let historialRefer = [];
 
 function guardarEstat() {
     historialDesfer.push(JSON.stringify(figures));
     historialRefer = [];
+    hiHaCanvisPendents = true; // el desat automàtic periòdic recollirà qualsevol canvi
 }
 
 const ctx = canvas.getContext("2d");
@@ -75,7 +85,7 @@ alcadaInput.addEventListener("input", function () {
 });
 
 canvas.addEventListener('click', function (event) {
-    if (!esPropietari) return;
+    if (!potEscriure) return;
     if (einesSelect.value === "5" || einesSelect.value === "7") {
         return;
     }
@@ -98,10 +108,12 @@ canvas.addEventListener('click', function (event) {
             figures.push(novaFigura);
             actualitzarLlistaObjectes();
             pintarFigura();
+            programarAutodesat();
         } else {
             let liniaActual = figures[figures.length - 1];
             liniaActual.punts.push({ x: x, y: y });
             pintarFigura();
+            programarAutodesat();
         }
         return;
     }
@@ -118,6 +130,7 @@ canvas.addEventListener('click', function (event) {
     figures.push(novaFigura);
     pintarFigura();
     actualitzarLlistaObjectes();
+    programarAutodesat();
 });
 
 let dibuixant = false;
@@ -136,7 +149,7 @@ if (einesSelect !== null) { einesSelect.addEventListener('change', function () {
  }); }
 
 canvas.addEventListener('mousedown', function (event) {
-    if (!esPropietari) return;
+    if (!potEscriure) return;
     if (einesSelect.value === "5") {
         dibuixant = true;
 
@@ -204,11 +217,21 @@ canvas.addEventListener('mousemove', function (event) {
 });
 
 canvas.addEventListener('mouseup', function () {
+    const haviaDibuixat = dibuixant;
     dibuixant = false;
     arrossegant = false;
+    if (haviaDibuixat) {
+        programarAutodesat(); // el traç del llapis ja està acabat
+    }
 });
 if (btnDesa !== null) {
-    btnDesa.addEventListener("click", function () {
+    btnDesa.addEventListener("click", async function () {
+        if (previsualitzant) return;
+        clearTimeout(temporitzadorDesat);
+        while (desantEnCurs) {
+            await new Promise(r => setTimeout(r, 100)); // espera que acabi un autodesat en curs
+        }
+        hiHaCanvisPendents = false; // el formulari ja envia l'estat actual; evita un segon desat en sortir
         let nomFinal = nomDibuixInput.value.trim();
         if (nomFinal === "") {
             nomFinal = "Dibuix_" + new Date().toISOString().replace(/[:.]/g, "-");
@@ -223,6 +246,7 @@ if (btnDesa !== null) {
                 formesJSON += "###" + figuraString;
             }
         }
+        inputOcultId.value = idDibuix;
         inputOcultNom.value = nomFinal;
         inputOcultAmplada.value = canvas.width;
         inputOcultAlcada.value = canvas.height;
@@ -303,7 +327,7 @@ function actualitzarLlistaObjectes() {
     for (let i = 0; i < figures.length; i++) {
         const li = document.createElement("li");
         li.textContent = figures[i].nom || "Objecte " + (i + 1);
-        if (esPropietari) {
+        if (potEscriure && !previsualitzant) {
             const btnBorrar = document.createElement("button");
             btnBorrar.type = "button";
             btnBorrar.textContent = "Borrar";
@@ -315,6 +339,7 @@ function actualitzarLlistaObjectes() {
                 figures.splice(i, 1);
                 pintarFigura();
                 actualitzarLlistaObjectes();
+                programarAutodesat();
             });
             li.appendChild(btnBorrar);
         }
@@ -322,7 +347,7 @@ function actualitzarLlistaObjectes() {
     }
 }
 
-if (btnBorraTot !== null && esPropietari) {
+if (btnBorraTot !== null && potEscriure) {
     btnBorraTot.addEventListener("click", function () {
         if (figures.length > 0) {
             guardarEstat();
@@ -334,6 +359,7 @@ if (btnBorraTot !== null && esPropietari) {
         figures = [];
         pintarFigura();
         actualitzarLlistaObjectes();
+        programarAutodesat();
     });
 }
 
@@ -347,6 +373,7 @@ if (btnDesfer !== null) {
         figures = JSON.parse(historialDesfer.pop());
         pintarFigura();
         actualitzarLlistaObjectes();
+        programarAutodesat();
     });
 }
 
@@ -360,6 +387,7 @@ if (btnRefer !== null) {
         figures = JSON.parse(historialRefer.pop());
         pintarFigura();
         actualitzarLlistaObjectes();
+        programarAutodesat();
     });
 }
 
@@ -388,7 +416,7 @@ function trobarFigura(x, y) {
 }
 
 canvas.addEventListener("wheel", function (event) {
-    if (!esPropietari || figuraSeleccionada === null) return;
+    if (!potEscriure || figuraSeleccionada === null) return;
     event.preventDefault(); // Evita que la página entera haga scroll
 
     if (!redimensionant) {
@@ -403,3 +431,142 @@ canvas.addEventListener("wheel", function (event) {
     figuraSeleccionada.tamany = nouTamany;
     pintarFigura();
 });
+
+
+// ============================================================
+//  Guardat automàtic
+//  - Cada vegada que s'afegeix o s'elimina un objecte (amb un petit retard
+//    perquè no es faci un desat per cada clic seguit).
+//  - I cada minut, si hi ha canvis pendents (moure, redimensionar, canviar el nom...).
+// ============================================================
+const RETARD_AUTODESAT = 1500;      // ms després d'afegir/esborrar un objecte
+const INTERVAL_AUTODESAT = 60000;   // ms: desat periòdic
+
+
+const estatDesat = document.getElementById("estatDesat");
+
+function mostrarEstatDesat(text, error) {
+    if (estatDesat === null) return;
+    estatDesat.textContent = text;
+    estatDesat.classList.toggle("error", !!error);
+}
+
+function programarAutodesat() {
+    if (!potEscriure || previsualitzant) return;
+    hiHaCanvisPendents = true;
+    clearTimeout(temporitzadorDesat);
+    temporitzadorDesat = setTimeout(autodesar, RETARD_AUTODESAT);
+}
+
+function formesATextPerDesar() {
+    return figures.map(f => JSON.stringify(f)).join("###");
+}
+
+function dadesPerDesar() {
+    let nomFinal = nomDibuixInput.value.trim();
+    if (nomFinal === "") {
+        nomFinal = "Dibuix_" + new Date().toISOString().replace(/[:.]/g, "-");
+        nomDibuixInput.value = nomFinal; // que els següents desats mantinguin el mateix nom
+    }
+    const dades = new URLSearchParams();
+    dades.append("id", idDibuix);
+    dades.append("nom", nomFinal);
+    dades.append("amplada", canvas.width);
+    dades.append("alcada", canvas.height);
+    dades.append("formes", formesATextPerDesar());
+    return dades;
+}
+
+async function autodesar() {
+    if (!potEscriure || previsualitzant || !hiHaCanvisPendents) return;
+    if (desantEnCurs) {
+        programarAutodesat();
+        return;
+    }
+    if (idDibuix === 0 && figures.length === 0) {
+        hiHaCanvisPendents = false; // no té sentit crear un dibuix buit
+        return;
+    }
+
+    desantEnCurs = true;
+    hiHaCanvisPendents = false;
+    try {
+        const resposta = await fetch("/editor/autodesa", { method: "POST", body: dadesPerDesar() });
+        if (resposta.status === 401) {
+            window.location.href = "/login";
+            return;
+        }
+        if (!resposta.ok) {
+            throw new Error("HTTP " + resposta.status);
+        }
+        const nouId = parseInt(await resposta.text(), 10);
+        if (idDibuix === 0 && nouId > 0) {
+            // primer desat d'un dibuix nou: a partir d'ara s'actualitza aquest mateix registre
+            idDibuix = nouId;
+            inputOcultId.value = nouId;
+            history.replaceState(null, "", "/editor/" + nouId);
+        }
+        mostrarEstatDesat("Desat automàticament a les " + new Date().toLocaleTimeString(), false);
+    } catch (e) {
+        hiHaCanvisPendents = true; // es tornarà a intentar en el proper cicle
+        mostrarEstatDesat("No s'ha pogut desar automàticament. Es tornarà a provar.", true);
+    } finally {
+        desantEnCurs = false;
+    }
+}
+
+if (potEscriure) {
+    setInterval(autodesar, INTERVAL_AUTODESAT);
+
+    // Canvis que no són afegir/esborrar objectes: només marquen "pendent" per al desat periòdic
+    [nomDibuixInput, ampladaInput, alcadaInput].forEach(function (input) {
+        if (input !== null) {
+            input.addEventListener("input", function () { hiHaCanvisPendents = true; });
+        }
+    });
+
+    // Si l'usuari marxa de la pàgina amb canvis pendents, s'envien amb sendBeacon
+    window.addEventListener("pagehide", function () {
+        if (previsualitzant || desantEnCurs || !hiHaCanvisPendents) return;
+        if (idDibuix === 0 && figures.length === 0) return;
+        navigator.sendBeacon("/editor/autodesa", dadesPerDesar());
+    });
+}
+
+// ============================================================
+//  Historial de versions: previsualitzar una versió anterior
+//  (restaurar es fa amb un POST des del botó "Restaura")
+// ============================================================
+const bannerVersio = document.getElementById("bannerVersio");
+const btnTornaActual = document.getElementById("btnTornaActual");
+
+document.querySelectorAll(".btnPrevisualitza").forEach(function (boto) {
+    boto.addEventListener("click", function () {
+        previsualitzant = true;              // bloqueja qualsevol desat mentre es mira una versió antiga
+        clearTimeout(temporitzadorDesat);
+        liniaEnCurs = false;
+        figuraSeleccionada = null;
+
+        const text = boto.dataset.formes;
+        figures = text === "" ? [] : text.split("###").map(f => JSON.parse(f));
+        canvas.width = Number(boto.dataset.amplada);
+        canvas.height = Number(boto.dataset.alcada);
+        ampladaInput.value = boto.dataset.amplada;
+        alcadaInput.value = boto.dataset.alcada;
+        nomDibuixInput.value = boto.dataset.nom;
+
+        pintarFigura();
+        actualitzarLlistaObjectes();
+
+        canvas.style.pointerEvents = "none";
+        document.querySelectorAll(".toolbar button, .toolbar select, .toolbar input, .meta input, #btnBorraTot")
+            .forEach(function (e) { e.disabled = true; });
+        if (bannerVersio !== null) bannerVersio.style.display = "block";
+    });
+});
+
+if (btnTornaActual !== null) {
+    btnTornaActual.addEventListener("click", function () {
+        window.location.reload();
+    });
+}
