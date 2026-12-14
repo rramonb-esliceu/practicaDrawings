@@ -23,8 +23,6 @@ const inputOcultFormes = document.getElementById("inputOcultFormes");
 const btnDesfer = document.getElementById("btnDesfer");
 const btnRefer = document.getElementById("btnRefer");
 
-// Estat del desat automàtic i de la previsualització de versions (es declara aquí dalt
-// perquè les funcions de sota ja s'utilitzen durant la càrrega inicial)
 let idDibuix = (typeof dibuixId !== "undefined") ? Number(dibuixId) : 0;
 let hiHaCanvisPendents = false;
 let desantEnCurs = false;

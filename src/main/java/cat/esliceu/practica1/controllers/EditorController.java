@@ -10,10 +10,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.*;
 
 @Controller
 public class EditorController {
@@ -67,16 +64,13 @@ public class EditorController {
     }
 
     @PostMapping("/editor/autodesa")
-    public ResponseEntity<String> autodesarDibuix(HttpSession session, @RequestParam int id, @RequestParam String nom, @RequestParam int amplada, @RequestParam int alcada, @RequestParam String formes){
+    @ResponseBody
+    public int autodesarDibuix(HttpSession session, @RequestParam int id, @RequestParam String nom, @RequestParam int amplada, @RequestParam int alcada, @RequestParam String formes) {
         String username = (String) session.getAttribute("username");
         if (username == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("");
+            return 0;
         }
-        int idDesat = editorService.desarDibuix(id, username, nom, amplada, alcada, formes);
-        if (idDesat == 0) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).body("");
-        }
-        return ResponseEntity.ok(String.valueOf(idDesat));
+        return editorService.desarDibuix(id, username, nom, amplada, alcada, formes);
     }
 
     @PostMapping("/editor/{id}/versio/{versionId}/restaura")

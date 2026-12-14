@@ -11,7 +11,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 @Service
@@ -32,19 +31,23 @@ public class EditorService {
     }
     @Transactional
     public int desarDibuix(int id, String username, String nom, int amplada, int alcada, String formes) {
-        List<String> formesList = parsejarFormes(formes);
-
+        List<String> formesList = textALlista(formes);
         if (id == 0) {
             return crearDibuix(username, nom, amplada, alcada, formesList);
         }
         return editarDibuix(id, username, nom, amplada, alcada, formesList);
     }
 
-    private List<String> parsejarFormes(String formes) {
+    private List<String> textALlista(String formes) {
         if (formes.isEmpty()) {
             return new ArrayList<>();
         }
-        return new ArrayList<>(Arrays.asList(formes.split("###")));
+        String[] parts = formes.split("###");
+        ArrayList<String> llista = new ArrayList<>();
+        for (String part : parts) {
+            llista.add(part);
+        }
+        return llista;
     }
 
     private int crearDibuix(String username, String nom, int amplada, int alcada, List<String> formes) {
@@ -70,7 +73,14 @@ public class EditorService {
     }
 
     private boolean potEditar(Drawing d, String username) {
-        return d != null && !d.isInTrash() && permissionService.canWrite(d, username);
+        if (d == null || d.isInTrash()){
+            return false;
+        }
+        if (permissionService.canWrite(d, username)) {
+            return true;
+        } else {
+            return false;
+        }
     }
 
     private boolean hiHaCanvis(Drawing d, String nom, int amplada, int alcada, List<String> formes) {
@@ -113,6 +123,13 @@ public class EditorService {
     }
 
     private boolean versioValida(DrawingVersion v, int id) {
-        return v != null && v.getDrawingId() == id;
+        if (v == null) {
+            return false;
+        }
+        if (v.getDrawingId() == id) {
+            return true;
+        } else {
+            return false;
+        }
     }
 }

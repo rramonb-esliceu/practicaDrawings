@@ -60,7 +60,7 @@ public class DrawingService {
     public void eliminarDefinitivament(int id, String username) {
         Drawing d = drawingRepo.findById(id);
         if (d != null && d.isInTrash() && permissionService.isOwner(d, username)) {
-            drawingRepo.delete(id);   // la cascada borra versiones y shares
+            drawingRepo.delete(id);
         }
     }
 
