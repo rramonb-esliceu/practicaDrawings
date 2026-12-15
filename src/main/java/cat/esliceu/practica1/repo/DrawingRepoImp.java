@@ -116,10 +116,11 @@ public class DrawingRepoImp implements DrawingRepo{
     @Override
     public List<Drawing> findVisibleFor(String username) {
         return jdbcTemplate.query(SELECT_BASE +
-                        "WHERE d.in_trash = 0 AND (d.owner = ? OR d.is_public = 1 OR EXISTS " +
-                        "(SELECT 1 FROM drawing_shares s WHERE s.drawing_id = d.id AND s.username = ?)) " +
+                        "WHERE (d.owner = ? AND d.in_trash = 0) " +
+                        "OR (d.owner <> ? AND (d.is_public = 1 OR EXISTS " +
+                        "(SELECT 1 FROM drawing_shares s WHERE s.drawing_id = d.id AND s.username = ?))) " +
                         "ORDER BY d.data_modificacio DESC",
-                this::filaADrawing, username, username);
+                this::filaADrawing, username, username, username);
     }
 
     @Override

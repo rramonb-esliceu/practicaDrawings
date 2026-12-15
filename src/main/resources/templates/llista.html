@@ -13,6 +13,7 @@
     <a class="filter" href="/llista">Tots els dibuixos</a>
     <a class="filter" href="/llista?soloMeus=true">Els meus dibuixos</a>
     <a class="filter" href="/paperera">Paperera</a>
+    <p>Ets l'usuari <strong th:text="${usuariActual}"></strong></p>
     <table class="tbl">
         <thead>
             <tr>
@@ -37,8 +38,16 @@
                     <div class="actions" th:if="${dibuix.access.name() == 'OWNER' or dibuix.access.name() == 'WRITE'}">
                         <a th:href="@{/editor/{id}(id=${dibuix.id})}"><button class="btn btn-small">Editar</button></a>
 
-                        <form class="inline-form" method="post" th:action="@{/llista/delete/{id}(id=${dibuix.id})}">
+                        <form class="inline-form" method="post"
+                              th:if="${dibuix.access.name() == 'OWNER'}"
+                              th:action="@{/llista/delete/{id}(id=${dibuix.id})}">
                             <button class="btn btn-small btn-danger" type="submit">Esborrar</button>
+                        </form>
+                        <form class="inline-form" method="post"
+                              th:unless="${dibuix.access.name() == 'OWNER' or dibuix.public}"
+                              th:action="@{/llista/desvincula/{id}(id=${dibuix.id})}"
+                              onsubmit="return confirm('Deixaràs de tenir accés a aquest dibuix. Vols continuar?')">
+                            <button class="btn btn-small btn-secondary" type="submit">Desvincular</button>
                         </form>
                         <form class="inline-form" method="post" th:action="@{/llista/copia/{id}(id=${dibuix.id})}">
                             <button class="btn btn-small btn-secondary" type="submit">Copiar</button>
@@ -85,6 +94,12 @@
                                 class="btn btn-small btn-secondary">Visualitzar</button></a>
                         <form class="inline-form" method="post" th:action="@{/llista/copia/{id}(id=${dibuix.id})}">
                             <button class="btn btn-small btn-secondary" type="submit">Copiar</button>
+                        </form>
+                        <form class="inline-form" method="post"
+                              th:unless="${dibuix.public}"
+                              th:action="@{/llista/desvincula/{id}(id=${dibuix.id})}"
+                              onsubmit="return confirm('Deixaràs de tenir accés a aquest dibuix. Vols continuar?')">
+                            <button class="btn btn-small btn-secondary" type="submit">Desvincular</button>
                         </form>
                     </div>
                 </td>

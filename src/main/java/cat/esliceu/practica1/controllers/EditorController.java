@@ -20,28 +20,20 @@ public class EditorController {
     PermissionService permissionService;
 
     @GetMapping("/editor/nou")
-    public String nouDibuix(HttpSession session, Model model){
-        String username = (String) session.getAttribute("username");
-        if (username == null) {
-            return "redirect:/login";
-        }
+    public String nouDibuix(Model model){
         model.addAttribute("esPropietari", true);
         model.addAttribute("potEscriure", true);
         model.addAttribute("id", 0);
         return "editor";
     }
     @GetMapping("/editor/{id}")
-    public String editarDibuix(@PathVariable int id, HttpSession session, Model model){
-        String username = (String) session.getAttribute("username");
-        if (username == null) {
-            return "redirect:/login";
-        }
+    public String editarDibuix(@PathVariable int id, @SessionAttribute("username") String username, Model model){
         Drawing dibuix = editorService.obtenirDibuix(id);
         if (dibuix == null){
             return "redirect:/llista";
         }
         Access access = permissionService.accessFor(dibuix, username);
-        if (access == Access.NONE || dibuix.isInTrash()) {
+        if (access == Access.NONE || permissionService.isTrashedFor(dibuix, username)) {
             return "redirect:/llista";
         }
         model.addAttribute("esPropietari", access == Access.OWNER);
@@ -52,34 +44,27 @@ public class EditorController {
         return "editor";
     }
     @PostMapping("/editor/desa")
-    public String desarDibuix(HttpSession session, @RequestParam int id, @RequestParam String nom, @RequestParam int amplada, @RequestParam int alcada, @RequestParam String formes){
-        String username = (String) session.getAttribute("username");
-        if (username == null) {
-            return "redirect:/login";
-        }
+    public String desarDibuix(@SessionAttribute("username") String username, @RequestParam int id, @RequestParam String nom, @RequestParam int amplada, @RequestParam int alcada, @RequestParam String formes){
         editorService.desarDibuix(id, username, nom, amplada, alcada, formes);
         return "redirect:/llista";
-
-
     }
 
     @PostMapping("/editor/autodesa")
     @ResponseBody
-    public int autodesarDibuix(HttpSession session, @RequestParam int id, @RequestParam String nom, @RequestParam int amplada, @RequestParam int alcada, @RequestParam String formes) {
-        String username = (String) session.getAttribute("username");
-        if (username == null) {
-            return 0;
-        }
+    public int autodesarDibuix(@SessionAttribute("username") String username, @RequestParam int id, @RequestParam String nom, @RequestParam int amplada, @RequestParam int alcada, @RequestParam String formes) {
         return editorService.desarDibuix(id, username, nom, amplada, alcada, formes);
     }
 
     @PostMapping("/editor/{id}/versio/{versionId}/restaura")
-    public String restaurarVersio(@PathVariable int id, @PathVariable int versionId, HttpSession session){
-        String username = (String) session.getAttribute("username");
-        if (username == null) {
-            return "redirect:/login";
-        }
+    public String restaurarVersio(@PathVariable int id, @PathVariable int versionId, @SessionAttribute("username") String username){
         editorService.restaurarVersio(id, versionId, username);
         return "redirect:/editor/" + id;
+    }
+
+    @PostMapping("/editor/{id}/versio/{versionId}/copia")
+    public String copiarVersio(@PathVariable int id, @PathVariable int versionId,
+                               @SessionAttribute("username") String username) {
+        editorService.copiarVersio(id, versionId, username);
+        return "redirect:/llista";
     }
 }

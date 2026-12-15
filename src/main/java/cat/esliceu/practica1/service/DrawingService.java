@@ -41,7 +41,7 @@ public class DrawingService {
 
     public void borrarDibuix(int id, String username){
         Drawing d = drawingRepo.findById(id);
-        if (d != null && permissionService.canWrite(d, username)) {
+        if (d != null && permissionService.isOwner(d, username)) {
             drawingRepo.setTrash(id, true);
         }
     }
@@ -80,7 +80,7 @@ public class DrawingService {
 
     public boolean copiarDibuix(int id, String username) {
         Drawing original = drawingRepo.findById(id);
-        if (original == null || original.isInTrash() || !permissionService.canRead(original, username)) {
+        if (original == null || permissionService.isTrashedFor(original, username) || !permissionService.canRead(original, username)) {
             return false;
         }
         User propietari = userRepo.findByUsername(username);
@@ -95,5 +95,13 @@ public class DrawingService {
                 new ArrayList<>(original.getFormes()), original.getAmplada(), original.getAlcada());
         drawingRepo.save(copia);
         return true;
+    }
+
+    public void desvincular(int id, String username) {
+        Drawing d = drawingRepo.findById(id);
+        if (d == null || permissionService.isOwner(d, username)) {
+            return;
+        }
+        shareRepo.unshare(id, username);
     }
 }

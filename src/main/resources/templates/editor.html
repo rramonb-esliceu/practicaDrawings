@@ -90,6 +90,10 @@
                         onsubmit="return confirm('Vols recuperar aquesta versió? La versió actual es guardarà a l\'historial.')">
                         <button type="submit">Restaura</button>
                     </form>
+                    <form class="inline-form" method="post"
+                          th:action="@{/editor/{id}/versio/{vid}/copia(id=${dibuix.id},vid=${v.id})}">
+                        <button type="submit">Copia</button>
+                    </form>
                 </span>
             </li>
         </ul>

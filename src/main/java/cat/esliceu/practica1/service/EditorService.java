@@ -73,14 +73,10 @@ public class EditorService {
     }
 
     private boolean potEditar(Drawing d, String username) {
-        if (d == null || d.isInTrash()){
+        if (d == null || permissionService.isTrashedFor(d, username)) {
             return false;
         }
-        if (permissionService.canWrite(d, username)) {
-            return true;
-        } else {
-            return false;
-        }
+        return permissionService.canWrite(d, username);
     }
 
     private boolean hiHaCanvis(Drawing d, String nom, int amplada, int alcada, List<String> formes) {
@@ -131,5 +127,29 @@ public class EditorService {
         } else {
             return false;
         }
+    }
+
+    @Transactional
+    public int copiarVersio(int id, int versionId, String username) {
+        Drawing d = drawingRepo.findById(id);
+        DrawingVersion v = drawingRepo.findVersion(versionId);
+
+        if (d == null || permissionService.isTrashedFor(d, username)
+                || !permissionService.canRead(d, username) || !versioValida(v, id)) {
+            return 0;
+        }
+        User propietari = userRepo.findByUsername(username);
+        if (propietari == null) {
+            return 0;
+        }
+
+        String nom = v.getNom() + " (còpia)";
+        if (nom.length() > 100) {
+            nom = nom.substring(0, 100);
+        }
+        LocalDateTime ara = LocalDateTime.now();
+        Drawing copia = new Drawing(0, nom, ara, ara, propietari, new ArrayList<>(v.getFormes()), v.getAmplada(), v.getAlcada());
+        drawingRepo.save(copia);
+        return copia.getId();
     }
 }

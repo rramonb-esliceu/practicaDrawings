@@ -39,4 +39,8 @@ public class PermissionService {
     public boolean isOwner(Drawing d, String u)  {
         return accessFor(d, u) == Access.OWNER;
     }
+
+    public boolean isTrashedFor(Drawing d, String username) {
+        return d.isInTrash() && isOwner(d, username);
+    }
 }
